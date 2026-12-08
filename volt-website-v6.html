@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>volt.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&family=Syne:wght@800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <style>
+    @font-face {
+      font-family: 'Protagon';
+      src: url('./Protagon-Regular.otf') format('opentype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      color: #ffffff;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .website {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 60;
+      mix-blend-mode: difference;
+    }
+
+    .nav-link {
+      position: fixed;
+      z-index: 20;
+      font-family: 'Geist Mono', monospace;
+      font-size: clamp(22px, 2.6vw, 40px);
+      font-weight: 400;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: #ffffff !important;
+      opacity: 1 !important;
+    }
+
+    .nav-projects {
+      top: clamp(16px, 2.5vh, 28px);
+      left: clamp(16px, 1.8vw, 30px);
+    }
+
+    .nav-contact {
+      bottom: clamp(16px, 2.8vh, 32px);
+      right: clamp(16px, 1.8vw, 30px);
+    }
+
+    /* Stationary Hero Stage */
+    .hero-stage {
+      position: relative;
+      width: min(92vw, 1100px);
+      height: clamp(180px, 38vw, 440px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      user-select: none;
+    }
+
+    /* Liquid Metal Shader Canvas Mount */
+    #liquid-metal-mount {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #liquid-metal-mount canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    /* Fallback text if WebGL/CDN is offline */
+    .volt-fallback {
+      font-family: 'Protagon', 'Syne', sans-serif;
+      font-size: clamp(96px, 24vw, 360px);
+      font-weight: 400;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .volt-fallback.hidden {
+      display: none;
+    }
+
+    /* Overlay Drawers */
+    .drawer {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(14px);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      visibility: hidden;
+      opacity: 0;
+      font-family: 'Geist Mono', monospace;
+      padding: 2rem;
+    }
+
+    .drawer-content {
+      max-width: 720px;
+      width: 100%;
+    }
+
+    .drawer h2 {
+      font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+      margin-bottom: 1.75rem;
+      font-weight: 400;
+      border-bottom: 1px solid #262626;
+      padding-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .drawer h2 span {
+      font-size: 0.85rem;
+      color: #737373;
+    }
+
+    .project-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .project-item {
+      border: 1px solid #1f1f1f;
+      padding: 1rem 1.25rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .project-item:hover {
+      border-color: #ffffff;
+      background-color: #0a0a0a;
+    }
+
+    .project-item a {
+      color: #ffffff;
+      text-decoration: none;
+      display: block;
+    }
+
+    .project-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+      font-size: 1.05rem;
+    }
+
+    .project-tag {
+      font-size: 0.75rem;
+      color: #a3a3a3;
+      border: 1px solid #333333;
+      padding: 2px 8px;
+    }
+
+    .project-desc {
+      font-size: 0.85rem;
+      color: #a3a3a3;
+      line-height: 1.5;
+    }
+
+    .contact-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .contact-list a {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .contact-list a:hover {
+      text-decoration: underline;
+    }
+
+    .close-btn {
+      position: fixed;
+      top: 28px;
+      right: 30px;
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-family: 'Geist Mono', monospace;
+      font-size: 1.25rem;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .close-btn:hover {
+      opacity: 0.65;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .cursor-dot {
+        display: none;
+      }
+    }
+
+
+    .copyright {
+  position: fixed;
+  bottom: 28px;
+  left: 30px;
+  z-index: 20;
+
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+
+  color: #777777;
+  user-select: none;
+}
+  </style>
+</head>
+<body>
+
+  <main class="website">
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <a class="nav-link nav-projects" data-interactive data-target="projectsModal">projects</a>
+
+    <div class="hero-stage" id="heroStage">
+      <div id="liquid-metal-mount" aria-label="volt."></div>
+      <h1 class="volt-fallback" id="voltFallback">volt.</h1>
+    </div>
+
+    <a class="nav-link nav-contact" data-interactive data-target="contactModal">contact</a>
+    <div class="copyright">
+  © <span id="copyright-year"></span> volttix
+</div>
+  </main>
+
+  <!-- Curated Projects Overlay (VoltInc & @volttix) -->
+  <section class="drawer" id="projectsModal">
+    <button class="close-btn" data-interactive data-close>[close]</button>
+    <div class="drawer-content">
+      <h2>projects <span>voltinc &amp; @volttix</span></h2>
+      <ul class="project-list">
+        <li class="project-item">
+          <a href="https://github.com/voltinc/DiskPulse" target="_blank" rel="noopener" data-interactive>
+            <div class="project-header">
+              <span>01. DiskPulse</span>
+              <span class="project-tag">voltinc · TypeScript</span>
+            </div>
+            <p class="project-desc">Cross-platform disk space analyzer and cleanup tool with interactive treemap visualization for Windows, macOS &amp; Linux.</p>
+          </a>
+        </li>
+        <li class="project-item">
+          <a href="https://github.com/voltinc/redfox" target="_blank" rel="noopener" data-interactive>
+            <div class="project-header">
+              <span>02. redfox</span>
+              <span class="project-tag">voltinc · JavaScript</span>
+            </div>
+            <p class="project-desc">Lightweight BYOC (Bring Your Own Cloud / Client) application built under Volt Inc.</p>
+          </a>
+        </li>
+        <li class="project-item">
+          <a href="https://github.com/volttix/MountainFox" target="_blank" rel="noopener" data-interactive>
+            <div class="project-header">
+              <span>03. MountainFox</span>
+              <span class="project-tag">@volttix · Browser</span>
+            </div>
+            <p class="project-desc">Custom Firefox-based desktop browser engineered for speed and clean aesthetics.</p>
+          </a>
+        </li>
+        <li class="project-item">
+          <a href="https://github.com/volttix/Firefox-New-Tab" target="_blank" rel="noopener" data-interactive>
+            <div class="project-header">
+              <span>04. Firefox-New-Tab</span>
+              <span class="project-tag">@volttix · Web</span>
+            </div>
+            <p class="project-desc">Minimalist, authentic Firefox-inspired New Tab replacement.</p>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Contact Overlay -->
+  <section class="drawer" id="contactModal">
+    <button class="close-btn" data-interactive data-close>[close]</button>
+    <div class="drawer-content">
+      <h2>contact <span>connect</span></h2>
+      <ul class="contact-list">
+        <li><a href="https://github.com/voltinc" target="_blank" rel="noopener" data-interactive>Org: github.com/voltinc ↗</a></li>
+        <li><a href="https://github.com/volttix" target="_blank" rel="noopener" data-interactive>Personal: github.com/volttix ↗</a></li>
+        <li><a href="https://volttix.github.io" target="_blank" rel="noopener" data-interactive>Web: volttix.github.io ↗</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Paper.design Liquid Metal Shader with Text Alpha Mask -->
+  <script type="module">
+    import {
+      ShaderMount,
+      liquidMetalFragmentShader,
+      toProcessedLiquidMetal,
+      getShaderColorFromString,
+      ShaderFitOptions
+    } from 'https://esm.sh/@paper-design/shaders@0.0.82';
+
+    /**
+     * Generates a high-resolution, transparent-background PNG mask of "volt."
+     * Paper.design's LiquidMetal shader expects a processed mask: its red channel
+     * stores the edge gradient and its green channel stores opacity. A raw text PNG
+     * is not a valid shader mask and causes the effect to fill the whole rectangle.
+     */
+    async function createTextMaskImage() {
+      try {
+        await document.fonts.load("400 320px 'Protagon'");
+      } catch (_) {}
+      await document.fonts.ready;
+
+      const width = 1600;
+      const height = 640;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, width, height);
+
+      const hasProtagon = document.fonts.check("400 320px 'Protagon'");
+      const fontFamily = hasProtagon ? "'Protagon', sans-serif" : "'Syne', sans-serif";
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `400 700px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('volt.', width / 2, height / 2 + 12);
+
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = canvas.toDataURL('image/png');
+      });
+    }
+
+    async function initLiquidMetalMask() {
+      const mount = document.getElementById('liquid-metal-mount');
+      const fallback = document.getElementById('voltFallback');
+
+      try {
+        const rawMaskImg = await createTextMaskImage();
+        const processedMask = await toProcessedLiquidMetal(rawMaskImg.src);
+        const processedMaskUrl = URL.createObjectURL(processedMask.pngBlob);
+        const maskImg = new Image();
+        maskImg.src = processedMaskUrl;
+        await maskImg.decode();
+
+        new ShaderMount(
+          mount,
+          liquidMetalFragmentShader,
+          {
+            u_image: maskImg,
+            u_isImage: true,
+            u_colorBack: getShaderColorFromString('#000000'),
+            u_colorTint: getShaderColorFromString('#ffffff'),
+            u_shape: 0, // 0 = use u_image alpha mask instead of preset geometric shapes
+            u_repetition: 2.2,
+            u_contour: 0.42,
+            u_distortion: 0.08,
+            u_softness: 0.12,
+            u_angle: 70,
+            u_shiftRed: 0.3,
+            u_shiftBlue: 0.3,
+            u_scale: 0.85,
+            u_rotation: 0,
+            u_offsetX: 0,
+            u_offsetY: 0,
+            u_fit: ShaderFitOptions.contain,
+            u_originX: 0.5,
+            u_originY: 0.5,
+            u_worldWidth: maskImg.naturalWidth,
+            u_worldHeight: maskImg.naturalHeight,
+          },
+          undefined,
+          1.0 // animation speed
+        );
+
+        fallback.classList.add('hidden');
+      } catch (err) {
+        console.warn('LiquidMetal shader fallback active:', err);
+      }
+    }
+
+    initLiquidMetalMask();
+  </script>
+
+  <!-- GSAP Entrance, Modals & Crisp Cursor -->
+  <script>
+    const cursorDot = document.getElementById('cursorDot');
+    const interactiveElements = document.querySelectorAll('[data-interactive]');
+
+    const xTo = gsap.quickTo(cursorDot, 'x', { duration: 0.14, ease: 'power3.out' });
+    const yTo = gsap.quickTo(cursorDot, 'y', { duration: 0.14, ease: 'power3.out' });
+
+    window.addEventListener('mousemove', (e) => {
+      xTo(e.clientX);
+      yTo(e.clientY);
+    });
+
+    interactiveElements.forEach((el) => {
+      el.addEventListener('mouseenter', () => {
+        gsap.to(cursorDot, { width: 44, height: 44, duration: 0.2, ease: 'power2.out' });
+      });
+      el.addEventListener('mouseleave', () => {
+        gsap.to(cursorDot, { width: 10, height: 10, duration: 0.2, ease: 'power2.out' });
+      });
+    });
+
+    // Clean stationary entrance animation
+    gsap.from('#heroStage', {
+      opacity: 0,
+      scale: 0.96,
+      duration: 0.9,
+      ease: 'power3.out'
+    });
+
+    // Keep navigation links at full white opacity; only the hero animates in.
+
+    function openDrawer(modal) {
+      if (!modal) return;
+      gsap.killTweensOf(modal);
+      gsap.set(modal, { visibility: 'visible' });
+      gsap.to(modal, { opacity: 1, duration: 0.28, ease: 'power2.out' });
+      gsap.fromTo(
+        modal.querySelectorAll('.project-item, .contact-list li'),
+        { y: 14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.35, stagger: 0.05, ease: 'power2.out' }
+      );
+    }
+
+    function closeDrawer(modal) {
+      if (!modal) return;
+      gsap.to(modal, {
+        opacity: 0,
+        duration: 0.22,
+        ease: 'power2.in',
+        onComplete: () => gsap.set(modal, { visibility: 'hidden' })
+      });
+    }
+
+    document.querySelectorAll('[data-target]').forEach((trigger) => {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        openDrawer(document.getElementById(trigger.dataset.target));
+      });
+    });
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => closeDrawer(btn.closest('.drawer')));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.drawer').forEach((d) => {
+          if (getComputedStyle(d).visibility === 'visible') closeDrawer(d);
+        });
+      }
+    });
+
+    document.getElementById('copyright-year').textContent =
+  new Date().getFullYear();
+  </script>
+</body>
+</html>
